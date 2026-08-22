@@ -5,8 +5,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 LOGSUM = [sys.executable, str(Path(__file__).parent.parent / "src" / "logsum.py")]
 FIXTURES = Path(__file__).parent / "fixtures"
 INPUT_COLS = ["timestamp", "level", "service", "message"]
@@ -40,6 +38,7 @@ def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
         LOGSUM + list(args),
         capture_output=True,
         text=True,
+        check=False,
         cwd=str(cwd) if cwd else None,
     )
 
@@ -499,14 +498,14 @@ class TestCLIFlags:
         write_csv(tmp_path / "events.csv", [
             {"timestamp": "2024-01-01T00:00:00", "level": "INFO", "service": "s", "message": "m"},
         ])
-        result = subprocess.run(LOGSUM, capture_output=True, text=True, cwd=str(tmp_path))
+        result = subprocess.run(LOGSUM, capture_output=True, text=True, check=False, cwd=str(tmp_path))
         assert result.returncode == 0
 
     def test_default_output_writes_summary_csv(self, tmp_path):
         write_csv(tmp_path / "events.csv", [
             {"timestamp": "2024-01-01T00:00:00", "level": "INFO", "service": "s", "message": "m"},
         ])
-        subprocess.run(LOGSUM, capture_output=True, text=True, cwd=str(tmp_path))
+        subprocess.run(LOGSUM, capture_output=True, text=True, check=False, cwd=str(tmp_path))
         assert (tmp_path / "summary.csv").exists()
 
     def test_exit_code_0_on_success(self, tmp_path):

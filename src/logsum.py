@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import argparse
 import csv
 import sys
@@ -27,44 +26,40 @@ def _normalise(row: dict) -> dict:
 
 def summarise(input_path: str, output_path: str) -> None:
     try:
-        fh = open(input_path, newline="", encoding="utf-8")
+        with open(input_path, newline="", encoding="utf-8") as fh:
+            reader = csv.DictReader(fh)
+
+            if not reader.fieldnames:
+                _write_header_only(output_path)
+                return
+
+            missing = REQUIRED_COLUMNS - set(reader.fieldnames)
+            if missing:
+                print(f"error: missing required columns: {', '.join(sorted(missing))}", file=sys.stderr)
+                sys.exit(2)
+
+            groups: dict[tuple, dict] = {}
+
+            for row_num, raw in enumerate(reader, start=2):
+                ts = raw["timestamp"]
+                if not _is_valid_timestamp(ts):
+                    print(f'warning: malformed timestamp on row {row_num}: "{ts}"', file=sys.stderr)
+
+                norm = _normalise(raw)
+                key = (norm["level"], norm["service"], norm["message"])
+
+                if key not in groups:
+                    groups[key] = {"count": 0, "first_seen": ts, "last_seen": ts}
+
+                entry = groups[key]
+                entry["count"] += 1
+                entry["first_seen"] = min(entry["first_seen"], ts)
+                entry["last_seen"] = max(entry["last_seen"], ts)
+
+            _write_summary(output_path, groups)
     except OSError as exc:
         print(f"error: {exc}", file=sys.stderr)
         sys.exit(1)
-
-    with fh:
-        reader = csv.DictReader(fh)
-
-        if not reader.fieldnames:
-            _write_header_only(output_path)
-            return
-
-        missing = REQUIRED_COLUMNS - set(reader.fieldnames)
-        if missing:
-            print(f"error: missing required columns: {', '.join(sorted(missing))}", file=sys.stderr)
-            sys.exit(2)
-
-        groups: dict[tuple, dict] = {}
-
-        for row_num, raw in enumerate(reader, start=2):
-            ts = raw["timestamp"]
-            if not _is_valid_timestamp(ts):
-                print(f'warning: malformed timestamp on row {row_num}: "{ts}"', file=sys.stderr)
-
-            norm = _normalise(raw)
-            key = (norm["level"], norm["service"], norm["message"])
-
-            if key not in groups:
-                groups[key] = {"count": 0, "first_seen": ts, "last_seen": ts}
-
-            entry = groups[key]
-            entry["count"] += 1
-            if ts < entry["first_seen"]:
-                entry["first_seen"] = ts
-            if ts > entry["last_seen"]:
-                entry["last_seen"] = ts
-
-    _write_summary(output_path, groups)
 
 
 def _write_header_only(path: str) -> None:
