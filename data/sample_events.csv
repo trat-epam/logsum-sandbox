@@ -1,0 +1,6 @@
+timestamp,level,service,message
+2026-08-22T10:00:00Z,ERROR,auth,login failed
+2026-08-22T10:05:00Z,ERROR,auth,login failed
+2026-08-22T10:10:00Z,INFO,worker,job started
+2026-08-22T10:15:00Z,,scheduler,heartbeat ok
+2026-08-22T10:20:00Z,ERROR,auth,login failed
