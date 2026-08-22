@@ -1,0 +1,6 @@
+timestamp,level,service,message
+2024-01-01T08:00:00,INFO,web,request started
+2024-01-01T08:01:00,INFO,web,request started
+2024-01-01T08:02:00,INFO,web,request started
+2024-01-01T08:00:00,ERROR,db,connection failed
+2024-01-01T09:00:00,ERROR,db,connection failed

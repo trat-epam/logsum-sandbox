@@ -95,4 +95,12 @@ spec revision:
 - Multi-file input or glob patterns.
 - Colour / formatted terminal output.
 
+## Implementation notes
+
+`first_seen` / `last_seen` ordering uses plain string comparison, not datetime
+parsing. This works because ISO-8601 timestamps sort lexicographically — but it
+means a malformed timestamp (e.g. `not-a-date`) silently wins or loses the
+comparison rather than being excluded. The spec accepts this trade-off: warn on
+stderr, never abort.
+
 ## Signed off Tomasz Ratajczak, 2026-08-22

@@ -1,0 +1,4 @@
+timestamp,level,service,message
+2024-01-01T08:00:00,INFO,web,ok
+not-a-date,ERROR,api,boom
+2024-01-01T10:00:00,WARN,svc,hello
